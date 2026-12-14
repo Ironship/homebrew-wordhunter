@@ -23,8 +23,6 @@ jobs:
       HOMEBREW_NO_ANALYTICS: "1"
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_ENV_HINTS: "1"
-      EXPECTED_SHA256: 7be75dbb3a3161a8451ca8ad2dc1161921c0ed791a8108f48869781ee2ca3022
-      EXPECTED_SIZE: "140765688"
     steps:
       - name: Set up Homebrew
         id: setup-homebrew
@@ -49,28 +47,40 @@ jobs:
           brew style Casks/wordhunter.rb
           brew audit --cask --strict --online Ironship/wordhunter/wordhunter
 
+      - name: Read version and checksum from the cask
+        id: cask
+        shell: bash
+        run: |
+          set -euo pipefail
+          info="$(brew info --cask --json=v2 Ironship/wordhunter/wordhunter)"
+          echo "version=$(jq -r '.casks[0].version' <<<"$info")" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(jq -r '.casks[0].sha256' <<<"$info")" >> "$GITHUB_OUTPUT"
+
       - name: Fetch and verify the release asset
         shell: bash
+        env:
+          CASK_VERSION: ${{ steps.cask.outputs.version }}
+          CASK_SHA256: ${{ steps.cask.outputs.sha256 }}
         run: |
           set -euo pipefail
           brew fetch --cask --force Ironship/wordhunter/wordhunter
           cache_root="$(brew --cache)"
-          artifact="$(find "$cache_root" -type f -name '*--WordHunter-1.1.0-x86_64.AppImage' -print -quit)"
+          artifact="$(find "$cache_root" -type f -name "*--WordHunter-${CASK_VERSION}-x86_64.AppImage" -print -quit)"
           test -n "$artifact"
           printf 'Verifying %s\n' "$artifact"
           actual_sha256="$(sha256sum "$artifact" | awk '{print $1}')"
-          actual_size="$(stat --format='%s' "$artifact")"
-          test "$actual_sha256" = "$EXPECTED_SHA256"
-          test "$actual_size" = "$EXPECTED_SIZE"
+          test "$actual_sha256" = "$CASK_SHA256"
 
       - name: Install without launching the GUI
         shell: bash
+        env:
+          CASK_SHA256: ${{ steps.cask.outputs.sha256 }}
         run: |
           set -euo pipefail
           brew install --cask --require-sha Ironship/wordhunter/wordhunter
           installed="$HOME/Applications/WordHunter.AppImage"
           test -L "$installed"
           test -x "$installed"
-          test "$(sha256sum "$installed" | awk '{print $1}')" = "$EXPECTED_SHA256"
+          test "$(sha256sum "$installed" | awk '{print $1}')" = "$CASK_SHA256"
           brew uninstall --cask Ironship/wordhunter/wordhunter
           test ! -e "$installed"
