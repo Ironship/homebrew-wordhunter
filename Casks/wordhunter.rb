@@ -8,8 +8,7 @@ cask "wordhunter" do
     app_image "WordHunter-#{version}-x86_64.AppImage", target: "WordHunter.AppImage"
   end
 
-  url "https://github.com/Ironship/WordHunter/releases/download/WordHunter#{version}/WordHunter-#{version}-x86_64.AppImage",
-      verified: "github.com/Ironship/WordHunter/"
+  url "https://github.com/Ironship/WordHunter/releases/download/WordHunter#{version}/WordHunter-#{version}-x86_64.AppImage"
   name "Word Hunter"
   desc "Local-first reading and vocabulary learning with spaced repetition"
   homepage "https://ironship.github.io/WordHunter-site/"

@@ -79,7 +79,7 @@ jobs:
           set -euo pipefail
           brew install --cask --require-sha Ironship/wordhunter/wordhunter
           installed="$HOME/Applications/WordHunter.AppImage"
-          test -L "$installed"
+          test -f "$installed"
           test -x "$installed"
           test "$(sha256sum "$installed" | awk '{print $1}')" = "$CASK_SHA256"
           brew uninstall --cask Ironship/wordhunter/wordhunter
