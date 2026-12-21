@@ -1,6 +1,6 @@
 cask "wordhunter" do
-  version "1.1.6"
-  sha256 "d08cebe9403f3e2a2f54001084dc09e235ee50779c17032a3c62fefba6ea2be3"
+  version "1.2.0"
+  sha256 "efe503f557b58d4442a950ca6cb7e28269b4a2e45b36ea8c6b63ae5c04e5746f"
 
   on_linux do
     depends_on arch: :x86_64
